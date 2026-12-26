@@ -1,0 +1,1314 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalLaunch — Bring Your Small Business Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-panel {
+      animation: fadeSlide 0.28s ease-out;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .recording-pulse {
+      animation: pulseRing 1.4s infinite;
+    }
+
+    /* Animated 5-bar waveform for voice input */
+    @keyframes waveBounce {
+      0%, 100% { height: 6px; opacity: 0.45; }
+      50% { height: 22px; opacity: 1; }
+    }
+    .wave-bar {
+      width: 4px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #10b981;
+      transition: height 0.2s ease;
+    }
+    .wave-active .wave-bar {
+      animation: waveBounce 0.9s ease-in-out infinite;
+    }
+    .wave-active .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .wave-active .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .wave-active .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+    .wave-active .wave-bar:nth-child(5) { animation-delay: 0.48s; }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow-2xl shadow-emerald-950/60 border border-emerald-400/40 whitespace-nowrap">
+    Saved!
+  </div>
+
+  <!-- Confirmation Modal: Ask Owner Before Posting -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700/80 p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white">Ready to post this?</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Please confirm before downloading and sharing your post.</p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-colors">
+          <input type="checkbox" class="confirm-cb mt-0.5 w-4 h-4 rounded accent-emerald-500" data-index="0" onchange="syncCheckboxes(this)" />
+          <span class="text-xs sm:text-sm text-slate-200">I checked the photo and details</span>
+        </label>
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-colors">
+          <input type="checkbox" class="confirm-cb mt-0.5 w-4 h-4 rounded accent-emerald-500" data-index="1" onchange="syncCheckboxes(this)" />
+          <span class="text-xs sm:text-sm text-slate-200">This matches my business values</span>
+        </label>
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-colors">
+          <input type="checkbox" class="confirm-cb mt-0.5 w-4 h-4 rounded accent-emerald-500" data-index="2" onchange="syncCheckboxes(this)" />
+          <span class="text-xs sm:text-sm text-slate-200">I'm ready to download and share</span>
+        </label>
+      </div>
+
+      <div class="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
+        <button type="button" onclick="editFromModal()"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold transition-all">
+          No, Edit Post
+        </button>
+        <button type="button" id="modalConfirmBtn" onclick="executeConfirmedDownload()" disabled
+          class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 disabled:border disabled:border-slate-700 disabled:cursor-not-allowed text-slate-950 text-xs sm:text-sm font-bold transition-all shadow-lg shadow-emerald-950/40">
+          Yes, Confirm & Download PNG
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow-lg shadow-emerald-950/60">
+          L
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">LocalLaunch</div>
+          <div class="text-[11px] text-slate-400 leading-tight">Small Business Online, Made Simple</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="langBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-medium text-emerald-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>English
+        </span>
+        <span id="stepBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-semibold text-emerald-300">
+          Step 1 / 6
+        </span>
+      </div>
+    </div>
+
+    <!-- Stepper Bar -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pb-3">
+      <div class="grid grid-cols-6 gap-1.5" id="stepperBars">
+        <button type="button" onclick="goToStep(1)" class="h-1.5 rounded-full bg-emerald-500 transition-all" aria-label="Go to Step 1"></button>
+        <button type="button" onclick="goToStep(2)" class="h-1.5 rounded-full bg-slate-800 transition-all" aria-label="Go to Step 2"></button>
+        <button type="button" onclick="goToStep(3)" class="h-1.5 rounded-full bg-slate-800 transition-all" aria-label="Go to Step 3"></button>
+        <button type="button" onclick="goToStep(4)" class="h-1.5 rounded-full bg-slate-800 transition-all" aria-label="Go to Step 4"></button>
+        <button type="button" onclick="goToStep(5)" class="h-1.5 rounded-full bg-slate-800 transition-all" aria-label="Go to Step 5"></button>
+        <button type="button" onclick="goToStep(6)" class="h-1.5 rounded-full bg-slate-800 transition-all" aria-label="Go to Step 6"></button>
+      </div>
+      <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+        <span id="stepTitleHint" class="font-medium text-slate-300">1. Choose Language</span>
+        <span class="hidden sm:inline">Built for Nanded local businesses</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-24">
+
+    <!-- STEP 1: Language Setup -->
+    <section id="step-1" class="step-panel space-y-6">
+      <div class="text-center max-w-xl mx-auto space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+          Welcome / स्वागत आहे / स्वागत है
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Choose Your Language</h1>
+        <p class="text-sm sm:text-base text-slate-400">
+          Speak and manage your business in the language you are most comfortable with.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3.5 max-w-2xl mx-auto">
+        <button type="button" onclick="selectLanguage('mr', 'मराठी')" data-lang="mr"
+          class="lang-btn p-5 rounded-2xl bg-slate-900/90 border border-slate-700 hover:border-emerald-500/60 text-left transition-all space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">🗣️</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">mr-IN</span>
+          </div>
+          <div class="text-xl font-bold text-white">मराठी</div>
+          <div class="text-xs text-slate-400">मराठीमध्ये बोलून तुमचा व्यवसाय ऑनलाइन आणा.</div>
+        </button>
+
+        <button type="button" onclick="selectLanguage('hi', 'हिंदी')" data-lang="hi"
+          class="lang-btn p-5 rounded-2xl bg-slate-900/90 border border-slate-700 hover:border-emerald-500/60 text-left transition-all space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">🙏</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">hi-IN</span>
+          </div>
+          <div class="text-xl font-bold text-white">हिंदी</div>
+          <div class="text-xs text-slate-400">हिंदी में बोलकर अपने बिजनेस की पोस्ट बनाएं।</div>
+        </button>
+
+        <button type="button" onclick="selectLanguage('en', 'English')" data-lang="en"
+          class="lang-btn p-5 rounded-2xl bg-slate-900/90 border-2 border-emerald-500 bg-emerald-500/10 text-left transition-all space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">✨</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">en-IN</span>
+          </div>
+          <div class="text-xl font-bold text-white">English</div>
+          <div class="text-xs text-slate-300">Simple English setup for your shop or service.</div>
+        </button>
+      </div>
+
+      <div class="max-w-2xl mx-auto p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center gap-3">
+        <span class="text-lg">💡</span>
+        <p id="langHintText" class="text-xs sm:text-sm text-slate-300">
+          Your selected language will automatically set the voice recognition locale and tailor every Instagram &amp; WhatsApp caption.
+        </p>
+      </div>
+
+      <div class="max-w-2xl mx-auto flex justify-end">
+        <button type="button" onclick="goToStep(2)"
+          class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-emerald-950/50">
+          Continue to Business Info →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: Business Info & Brand Values -->
+    <section id="step-2" class="step-panel hidden space-y-6">
+      <div class="space-y-1.5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">Tell Us About Your Business</h2>
+        <p class="text-sm text-slate-400">We learn your mission, ethics, and values so every post sounds genuinely like you.</p>
+      </div>
+
+      <!-- Simulated Voice Note Banner -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <button type="button" id="voiceBtn" onclick="toggleBusinessVoiceSim()"
+            class="w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 transition-all shadow-lg shadow-emerald-950/50"
+            aria-label="Simulate voice note">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+            </svg>
+          </button>
+          <div>
+            <div class="text-sm font-bold text-white" id="voiceStatus">Tap to Record a Quick Voice Note</div>
+            <div class="text-xs text-slate-400" id="voiceSub">Prefer speaking? We can auto-fill sample business details for you.</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="voiceTimer" class="text-xs font-mono text-emerald-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">0:00</span>
+        </div>
+      </div>
+
+      <!-- Business Details Card -->
+      <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="bizName" class="block text-xs font-medium text-slate-300 mb-1.5">Business Name</label>
+            <input id="bizName" type="text" value="Asha's Home Bakes" oninput="updatePreviews()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500" />
+          </div>
+          <div>
+            <label for="bizCategory" class="block text-xs font-medium text-slate-300 mb-1.5">What do you sell / offer?</label>
+            <input id="bizCategory" type="text" value="Homemade Cakes & Pastries" oninput="updatePreviews()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="bizCity" class="block text-xs font-medium text-slate-300 mb-1.5">City / Neighborhood</label>
+          <input id="bizCity" type="text" value="Nanded, Maharashtra" oninput="updatePreviews()"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500" />
+        </div>
+
+        <div class="pt-2 border-t border-slate-800">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">Brand Voice: Mission, Ethics &amp; Values</div>
+          <div class="space-y-3">
+            <div>
+              <label for="bizMission" class="block text-xs font-medium text-slate-300 mb-1">1. Why did you start this? (Mission)</label>
+              <input id="bizMission" type="text" value="To bring fresh, safe, bakery-style cakes from a clean home kitchen to local families." oninput="updatePreviews()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white" />
+            </div>
+            <div>
+              <label for="bizEthics" class="block text-xs font-medium text-slate-300 mb-1">2. What ethics or quality rules do you follow?</label>
+              <input id="bizEthics" type="text" value="100% eggless, zero preservatives, honest pricing, and hygienic preparation." oninput="updatePreviews()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white" />
+            </div>
+            <div>
+              <label for="bizValues" class="block text-xs font-medium text-slate-300 mb-1">3. What promise do you never break to customers?</label>
+              <input id="bizValues" type="text" value="Freshly baked on the day of your celebration and always delivered on time." oninput="updatePreviews()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="goToStep(1)"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition-all">
+          ← Back
+        </button>
+        <button type="button" onclick="goToStep(3)"
+          class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-emerald-950/50">
+          Next: Create This Week's Post →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: Post Request & Voice Input -->
+    <section id="step-3" class="step-panel hidden space-y-6">
+      <div class="space-y-1.5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">What Would You Like to Post?</h2>
+        <p class="text-sm text-slate-400">Pick a post type, speak your update instead of typing, and attach a real photo.</p>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-5">
+        <!-- Post Type Pills -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-2.5">Post Type</label>
+          <div class="flex flex-wrap gap-2" id="postTypeGroup">
+            <button type="button" onclick="setPostType('New Product')" class="post-type-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all border-emerald-500 bg-emerald-500/15 text-emerald-300">New Product</button>
+            <button type="button" onclick="setPostType('Festival')" class="post-type-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500">Festival</button>
+            <button type="button" onclick="setPostType('Offer / Discount')" class="post-type-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500">Offer / Discount</button>
+            <button type="button" onclick="setPostType('News / Community Update')" class="post-type-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500">News / Community Update</button>
+          </div>
+        </div>
+
+        <!-- Prominent Voice Input Card -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-950/80 border border-emerald-500/35 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <button type="button" id="postVoiceBtn" onclick="togglePostVoiceInput()"
+                class="w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 transition-all shadow-lg shadow-emerald-950/50"
+                aria-label="Speak instead of typing">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                </svg>
+              </button>
+              <div>
+                <div class="text-sm font-bold text-white flex items-center gap-2">
+                  <span>Speak Instead of Typing</span>
+                  <span id="postVoiceLangTag" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">English</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5" id="postVoiceStatus">Tap the mic and describe your news, update, offer, or product details.</div>
+              </div>
+            </div>
+
+            <!-- Live Animated 5-Bar Waveform -->
+            <div id="postWaveform" class="flex items-center gap-1 h-7 px-3 rounded-lg bg-slate-900 border border-slate-800 shrink-0 self-start sm:self-center">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="togglePostVoiceInput()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all">
+              Tap Mic to Speak
+            </button>
+            <button type="button" onclick="simulatePostVoiceNote()"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold transition-all">
+              Simulate Voice Note
+            </button>
+            <span id="postVoiceNoteBadge" class="hidden text-[11px] text-emerald-400 font-medium sm:ml-auto">Transcript ready — edit below if needed</span>
+          </div>
+
+          <!-- Editable Spoken Transcript Preview -->
+          <div id="spokenTranscriptBox" class="hidden p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 space-y-1.5">
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-emerald-400">Spoken Transcript (Editable)</div>
+            <textarea id="spokenTranscriptInput" rows="2" oninput="syncTranscriptToField()"
+              class="w-full bg-transparent text-xs sm:text-sm text-slate-100 leading-relaxed focus:outline-none resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- Standard Fields (New Product / Festival / Offer) -->
+        <div id="standardFields" class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="postItem" class="block text-xs font-medium text-slate-300 mb-1.5">Item / Product / Title</label>
+            <input id="postItem" type="text" value="Chocolate Truffle Cake" oninput="updatePreviews()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="postPrice" class="block text-xs font-medium text-slate-300 mb-1.5">Price or Offer (Optional)</label>
+            <input id="postPrice" type="text" value="₹450 / kg (10% Off This Week)" oninput="updatePreviews()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white" />
+          </div>
+        </div>
+
+        <!-- Dynamic News / Community Fields -->
+        <div id="newsFields" class="hidden space-y-4">
+          <div>
+            <label for="newsUpdate" class="block text-xs font-medium text-slate-300 mb-1.5">What's the update?</label>
+            <textarea id="newsUpdate" rows="3" oninput="updatePreviews()" placeholder="e.g., Thank you Nanded for 100+ orders! Hosting a free tasting this Sunday."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500"></textarea>
+          </div>
+          <div>
+            <label for="newsDateLoc" class="block text-xs font-medium text-slate-300 mb-1.5">Date / Location (Optional)</label>
+            <input id="newsDateLoc" type="text" placeholder="e.g., This Sunday, 4 PM – 6 PM at our shop" oninput="updatePreviews()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500" />
+          </div>
+        </div>
+
+        <!-- Photo Upload + Presets + Text-Only Card Toggle -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-xs font-medium text-slate-300">Attach Your Real Photo <span class="text-emerald-400">(Pair with your spoken post)</span></label>
+            <button type="button" id="textOnlyBtn" onclick="toggleTextOnlyCard()"
+              class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500/50 transition-all">
+              Use a clean text-only announcement card (no photo required)
+            </button>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 items-start">
+            <label id="photoDropZone" class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-dashed border-slate-700 hover:border-emerald-500/60 bg-slate-950/60 cursor-pointer transition-all text-center min-h-[132px]">
+              <input id="photoUpload" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+              <svg class="w-7 h-7 text-emerald-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+              <span class="text-xs sm:text-sm font-semibold text-white">Upload Your Photo</span>
+              <span class="text-[11px] text-slate-400 mt-0.5">JPG or PNG from your phone or gallery</span>
+            </label>
+
+            <div class="space-y-2">
+              <div class="text-[11px] font-medium text-slate-400">Or pick a quick sample preset:</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectPreset('cake')" class="group relative rounded-xl overflow-hidden border border-slate-700 hover:border-emerald-500 aspect-square transition-all">
+                  <img src="https://placehold.co/300x300/3f1d2e/fde68a?text=Cake" alt="Cake preset" class="w-full h-full object-cover" />
+                  <span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[10px] py-0.5 font-medium text-white">Cake</span>
+                </button>
+                <button type="button" onclick="selectPreset('shop')" class="group relative rounded-xl overflow-hidden border border-slate-700 hover:border-emerald-500 aspect-square transition-all">
+                  <img src="https://placehold.co/300x300/064e3b/a7f3d0?text=Shop" alt="Shop preset" class="w-full h-full object-cover" />
+                  <span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[10px] py-0.5 font-medium text-white">Shop</span>
+                </button>
+                <button type="button" onclick="selectPreset('festive')" class="group relative rounded-xl overflow-hidden border border-slate-700 hover:border-emerald-500 aspect-square transition-all">
+                  <img src="https://placehold.co/300x300/78350f/fef3c7?text=Festive" alt="Festive preset" class="w-full h-full object-cover" />
+                  <span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[10px] py-0.5 font-medium text-white">Festive</span>
+                </button>
+              </div>
+              <div id="selectedPhotoStatus" class="text-[11px] text-emerald-400 font-medium">Sample photo attached</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="goToStep(2)"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition-all">
+          ← Back
+        </button>
+        <button type="button" onclick="goToStep(4)"
+          class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-emerald-950/50">
+          Generate Live Preview →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 4: Live Preview -->
+    <section id="step-4" class="step-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Live Preview Across Channels</h2>
+          <p class="text-sm text-slate-400">Tailored to your language, post type, and brand values.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="copyCaption()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-semibold transition-all">
+            Copy Caption
+          </button>
+          <button type="button" onclick="openConfirmModal()"
+            class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all shadow-lg shadow-emerald-950/40">
+            Download Post (PNG)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <!-- Instagram Post Preview -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden flex flex-col">
+          <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 font-bold text-xs flex items-center justify-center" id="igAvatar">A</div>
+              <div>
+                <div class="text-xs font-bold text-white" id="igBizName">Asha's Home Bakes</div>
+                <div class="text-[10px] text-slate-400" id="igCity">Nanded, Maharashtra</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Instagram</span>
+          </div>
+
+          <div id="igMediaBox" class="relative bg-slate-950 aspect-[4/3] flex items-center justify-center overflow-hidden">
+            <img id="igPhoto" src="" alt="Post preview" class="w-full h-full object-cover" />
+            <div id="igTextCard" class="hidden absolute inset-0 p-6 flex flex-col justify-between bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 text-center">
+              <div class="text-[11px] uppercase tracking-widest font-bold text-emerald-400">Community Update</div>
+              <div class="space-y-2">
+                <p id="igTextCardBody" class="text-sm sm:text-base font-bold text-white leading-snug"></p>
+                <p id="igTextCardMeta" class="text-xs text-emerald-300"></p>
+              </div>
+              <div id="igTextCardFooter" class="text-[11px] text-slate-400 font-medium"></div>
+            </div>
+          </div>
+
+          <div class="p-4 space-y-2 flex-1">
+            <div class="flex items-center gap-3 text-slate-300 text-sm">
+              <span>♡</span><span>💬</span><span>↗</span>
+            </div>
+            <p id="igCaption" class="text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- WhatsApp Card + Mini-Website -->
+        <div class="space-y-4">
+          <!-- WhatsApp Catalog / Notice Card -->
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="waCardTitle" class="text-xs font-bold text-emerald-400">WhatsApp Catalog Card</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Direct Chat</span>
+            </div>
+            <div class="flex gap-3 items-start">
+              <img id="waPhoto" src="" alt="WhatsApp thumbnail" class="w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div id="waItem" class="text-sm font-bold text-white truncate">Chocolate Truffle Cake</div>
+                <div id="waPrice" class="text-xs font-semibold text-emerald-400 mt-0.5">₹450 / kg</div>
+                <div id="waDesc" class="text-xs text-slate-400 mt-1 line-clamp-2"></div>
+              </div>
+            </div>
+            <button type="button" onclick="showToast('WhatsApp link ready to share!')"
+              class="w-full py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all">
+              Order / Message on WhatsApp
+            </button>
+          </div>
+
+          <!-- Mini-Website Preview -->
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sky-400">Mini-Website Preview</span>
+              <span class="text-[10px] text-slate-400 font-mono">locallaunch.in/your-shop</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+              <div id="webBizName" class="text-sm font-extrabold text-white">Asha's Home Bakes</div>
+              <div id="webCategory" class="text-xs text-emerald-300 font-medium">Homemade Cakes &amp; Pastries</div>
+              <p id="webPromise" class="text-xs text-slate-400 leading-relaxed"></p>
+              <div class="pt-1 flex flex-wrap gap-1.5">
+                <span id="webCityPill" class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-[10px] text-slate-300">Nanded</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-300">Verified Values</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="goToStep(3)"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition-all">
+          ← Edit Post
+        </button>
+        <button type="button" onclick="goToStep(5)"
+          class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-emerald-950/50">
+          Next: Weekly Approval →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 5: Weekly Approval & Ask Owner Before Posting -->
+    <section id="step-5" class="step-panel hidden space-y-6">
+      <div class="space-y-1.5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">Weekly Approval</h2>
+        <p class="text-sm text-slate-400">One quick check before you download and share.</p>
+      </div>
+
+      <!-- API Safety Notice -->
+      <div class="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 flex items-start gap-3">
+        <span class="text-lg shrink-0">🛡️</span>
+        <div class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+          <strong class="text-emerald-300">Zero Ban Risk — Manual Share Mode:</strong> Because Instagram and WhatsApp restrict automatic posting bots, LocalLaunch prepares your finished PNG poster and caption for you to download and share safely in two taps.
+        </div>
+      </div>
+
+      <!-- Approval Summary + Synced 3-Checkbox Checklist -->
+      <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div>
+            <div class="text-xs uppercase tracking-wider font-semibold text-emerald-400" id="approvalPostType">New Product</div>
+            <div class="text-base font-bold text-white" id="approvalTitle">Chocolate Truffle Cake</div>
+          </div>
+          <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Ready to Download</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-slate-300">Ask Owner Before Posting Checklist:</div>
+          <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-colors">
+            <input type="checkbox" class="confirm-cb mt-0.5 w-4 h-4 rounded accent-emerald-500" data-index="0" onchange="syncCheckboxes(this)" />
+            <span class="text-xs sm:text-sm text-slate-200">I checked the photo and details</span>
+          </label>
+          <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-colors">
+            <input type="checkbox" class="confirm-cb mt-0.5 w-4 h-4 rounded accent-emerald-500" data-index="1" onchange="syncCheckboxes(this)" />
+            <span class="text-xs sm:text-sm text-slate-200">This matches my business values</span>
+          </label>
+          <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-colors">
+            <input type="checkbox" class="confirm-cb mt-0.5 w-4 h-4 rounded accent-emerald-500" data-index="2" onchange="syncCheckboxes(this)" />
+            <span class="text-xs sm:text-sm text-slate-200">I'm ready to download and share</span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <button type="button" onclick="copyCaption()"
+            class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-sm font-semibold transition-all">
+            Copy Caption
+          </button>
+          <button type="button" onclick="openConfirmModal()"
+            class="flex-1 min-w-[200px] px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-all shadow-lg shadow-emerald-950/50">
+            👍 One-Tap Approve &amp; Save
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="goToStep(4)"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition-all">
+          ← Back to Preview
+        </button>
+        <button type="button" onclick="goToStep(6)"
+          class="px-4 py-2.5 rounded-xl text-emerald-300 hover:text-emerald-200 text-sm font-semibold transition-all">
+          Skip to Results →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 6: Weekly Results -->
+    <section id="step-6" class="step-panel hidden space-y-6">
+      <div class="space-y-1.5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">Weekly Results</h2>
+        <p class="text-sm text-slate-400">Simple numbers that actually matter—no confusing marketing jargon.</p>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 gap-4">
+        <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <div class="text-xs font-medium text-slate-400">People Viewed</div>
+          <div class="text-3xl sm:text-4xl font-extrabold text-white mt-1">12</div>
+          <div class="text-xs text-emerald-400 font-semibold mt-1">↑ +25% from last week</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/90 border border-emerald-500/30">
+          <div class="text-xs font-medium text-slate-400">WhatsApp Messages</div>
+          <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mt-1">3</div>
+          <div class="text-xs text-slate-300 font-medium mt-1">Real local inquiries</div>
+        </div>
+      </div>
+
+      <!-- Inquiries List -->
+      <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Recent WhatsApp Inquiries</h3>
+          <span class="text-[11px] text-slate-400">Sample week</span>
+        </div>
+        <div class="divide-y divide-slate-800">
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-semibold text-white">Rahul K.</div>
+              <div class="text-xs text-slate-400">Asked about birthday cake availability</div>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-medium">New</span>
+          </div>
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-semibold text-white">Priya M.</div>
+              <div class="text-xs text-slate-400">Price inquiry for 1kg eggless truffle</div>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-medium">Replied</span>
+          </div>
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-semibold text-white">Shrikant S.</div>
+              <div class="text-xs text-slate-400">Custom family celebration order</div>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-medium">Order</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="showToast('Opening WhatsApp chat with your new leads!')"
+          class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-emerald-950/50">
+          Chat with New Leads on WhatsApp
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="goToStep(3)"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition-all">
+          + Create Next Post
+        </button>
+        <button type="button" onclick="goToStep(1)"
+          class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-all">
+          Restart Prototype
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden Canvas for Crisp PNG Poster Download -->
+  <canvas id="posterCanvas" width="1080" height="1080" class="hidden"></canvas>
+
+  <script>
+    // --- Preset Images ---
+    const PRESET_PHOTOS = {
+      cake: 'https://placehold.co/800x600/3f1d2e/fde68a?text=Homemade+Cake',
+      shop: 'https://placehold.co/800x600/064e3b/a7f3d0?text=Local+Shop+Update',
+      festive: 'https://placehold.co/800x600/78350f/fef3c7?text=Festival+Special'
+    };
+
+    // --- Application State ---
+    const state = {
+      step: 1,
+      lang: 'en',
+      langLabel: 'English',
+      postType: 'New Product',
+      photoUrl: PRESET_PHOTOS.cake,
+      useTextOnlyCard: false,
+      checks: [false, false, false],
+      isBizRecording: false,
+      bizTimer: null,
+      bizSeconds: 0,
+      isPostListening: false,
+      postRecognition: null,
+      spokenTranscript: ''
+    };
+
+    const STEP_TITLES = [
+      '1. Choose Language',
+      '2. Business Info & Brand Values',
+      '3. Post Request & Voice Input',
+      '4. Live Preview',
+      '5. Weekly Approval',
+      '6. Weekly Results'
+    ];
+
+    // --- Helpers ---
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    function showToast(msg) {
+      const t = el('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    // --- Navigation ---
+    function goToStep(stepNum) {
+      if (stepNum < 1 || stepNum > 6) return;
+      state.step = stepNum;
+
+      for (let i = 1; i <= 6; i++) {
+        const panel = el('step-' + i);
+        if (panel) panel.classList.toggle('hidden', i !== stepNum);
+      }
+
+      const stepBadge = el('stepBadge');
+      if (stepBadge) stepBadge.textContent = `Step ${stepNum} / 6`;
+
+      const stepTitleHint = el('stepTitleHint');
+      if (stepTitleHint) stepTitleHint.textContent = STEP_TITLES[stepNum - 1] || '';
+
+      const bars = el('stepperBars');
+      if (bars) {
+        Array.from(bars.children).forEach((bar, idx) => {
+          bar.className = idx < stepNum
+            ? 'h-1.5 rounded-full bg-emerald-500 transition-all'
+            : 'h-1.5 rounded-full bg-slate-800 transition-all';
+        });
+      }
+
+      updatePreviews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Step 1: Language Selection ---
+    function selectLanguage(code, label) {
+      state.lang = code;
+      state.langLabel = label;
+
+      const langBadge = el('langBadge');
+      if (langBadge) {
+        langBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${label}`;
+      }
+      const postVoiceLangTag = el('postVoiceLangTag');
+      if (postVoiceLangTag) postVoiceLangTag.textContent = label;
+
+      const hints = {
+        mr: 'तुमच्या निवडलेल्या भाषेनुसार व्हॉइस इनपुट (mr-IN) आणि सोशल मीडिया कॅप्शन तयार केले जातील.',
+        hi: 'आपकी चुनी हुई भाषा के अनुसार वॉयस इनपुट (hi-IN) और सोशल मीडिया कैप्शन तैयार होंगे।',
+        en: 'Your selected language will automatically set the voice recognition locale (en-IN) and tailor every caption.'
+      };
+      const hintEl = el('langHintText');
+      if (hintEl) hintEl.textContent = hints[code] || hints.en;
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.getAttribute('data-lang') === code;
+        btn.classList.toggle('border-2', active);
+        btn.classList.toggle('border-emerald-500', active);
+        btn.classList.toggle('bg-emerald-500/10', active);
+        btn.classList.toggle('border', !active);
+        btn.classList.toggle('border-slate-700', !active);
+        btn.classList.toggle('bg-slate-900/90', !active);
+      });
+
+      updatePreviews();
+    }
+
+    function getSpeechLocale() {
+      if (state.lang === 'mr') return 'mr-IN';
+      if (state.lang === 'hi') return 'hi-IN';
+      return 'en-IN';
+    }
+
+    // --- Step 2: Simulated Voice Note ---
+    function toggleBusinessVoiceSim() {
+      const btn = el('voiceBtn');
+      const status = el('voiceStatus');
+      const sub = el('voiceSub');
+      const timer = el('voiceTimer');
+
+      if (state.isBizRecording) {
+        state.isBizRecording = false;
+        clearInterval(state.bizTimer);
+        if (btn) {
+          btn.classList.remove('recording-pulse', 'bg-rose-500', 'text-white');
+          btn.classList.add('bg-emerald-500', 'text-slate-950');
+        }
+        if (status) status.textContent = 'Voice Note Captured & Filled!';
+        if (sub) sub.textContent = 'Sample details filled below—feel free to edit them.';
+        showToast('Business details updated from voice note!');
+        return;
+      }
+
+      state.isBizRecording = true;
+      state.bizSeconds = 0;
+      if (btn) {
+        btn.classList.add('recording-pulse', 'bg-rose-500', 'text-white');
+        btn.classList.remove('bg-emerald-500', 'text-slate-950');
+      }
+      if (status) status.textContent = `Listening in ${state.langLabel}... (Tap to stop)`;
+      if (sub) sub.textContent = 'Simulating voice-to-brand profile extraction...';
+
+      state.bizTimer = setInterval(() => {
+        state.bizSeconds++;
+        const mins = Math.floor(state.bizSeconds / 60);
+        const secs = String(state.bizSeconds % 60).padStart(2, '0');
+        if (timer) timer.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    // --- Step 3: Post Type, Voice Input & Photo ---
+    function setPostType(type) {
+      state.postType = type;
+      const isNews = type === 'News / Community Update';
+
+      document.querySelectorAll('.post-type-btn').forEach(btn => {
+        const active = btn.textContent.trim() === type;
+        btn.className = active
+          ? 'post-type-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all border-emerald-500 bg-emerald-500/15 text-emerald-300'
+          : 'post-type-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500';
+      });
+
+      const stdFields = el('standardFields');
+      const newsFields = el('newsFields');
+      const textOnlyBtn = el('textOnlyBtn');
+      if (stdFields) stdFields.classList.toggle('hidden', isNews);
+      if (newsFields) newsFields.classList.toggle('hidden', !isNews);
+      if (textOnlyBtn) textOnlyBtn.classList.toggle('hidden', !isNews);
+
+      if (!isNews && state.useTextOnlyCard) {
+        state.useTextOnlyCard = false;
+        updateTextOnlyUI();
+      }
+      updatePreviews();
+    }
+
+    function toggleTextOnlyCard() {
+      state.useTextOnlyCard = !state.useTextOnlyCard;
+      updateTextOnlyUI();
+      updatePreviews();
+    }
+
+    function updateTextOnlyUI() {
+      const btn = el('textOnlyBtn');
+      if (!btn) return;
+      if (state.useTextOnlyCard) {
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500 bg-emerald-500/15 text-emerald-300 transition-all';
+        btn.textContent = '✓ Using clean text-only announcement card';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500/50 transition-all';
+        btn.textContent = 'Use a clean text-only announcement card (no photo required)';
+      }
+    }
+
+    function setPostVoiceUI(listening, statusText) {
+      state.isPostListening = listening;
+      const btn = el('postVoiceBtn');
+      const status = el('postVoiceStatus');
+      const wave = el('postWaveform');
+      const langTag = el('postVoiceLangTag');
+
+      if (langTag) langTag.textContent = state.langLabel;
+      if (status && statusText) status.textContent = statusText;
+      if (wave) wave.classList.toggle('wave-active', listening);
+
+      if (btn) {
+        btn.classList.toggle('recording-pulse', listening);
+        btn.classList.toggle('bg-rose-500', listening);
+        btn.classList.toggle('text-white', listening);
+        btn.classList.toggle('bg-emerald-500', !listening);
+        btn.classList.toggle('text-slate-950', !listening);
+      }
+    }
+
+    function applySpokenTranscript(text) {
+      const clean = (text || '').trim();
+      if (!clean) return;
+      state.spokenTranscript = clean;
+
+      const box = el('spokenTranscriptBox');
+      const input = el('spokenTranscriptInput');
+      const badge = el('postVoiceNoteBadge');
+      if (box) box.classList.remove('hidden');
+      if (input) input.value = clean;
+      if (badge) badge.classList.remove('hidden');
+
+      syncTranscriptToField();
+    }
+
+    function syncTranscriptToField() {
+      const input = el('spokenTranscriptInput');
+      const text = input ? input.value : state.spokenTranscript;
+      state.spokenTranscript = text;
+
+      if (state.postType === 'News / Community Update') {
+        const newsUpdate = el('newsUpdate');
+        if (newsUpdate) newsUpdate.value = text;
+      } else {
+        const postItem = el('postItem');
+        if (postItem) postItem.value = text.length > 52 ? text.slice(0, 52) + '...' : text;
+      }
+      updatePreviews();
+    }
+
+    function togglePostVoiceInput() {
+      if (state.isPostListening) {
+        if (state.postRecognition) {
+          try { state.postRecognition.stop(); } catch (e) {}
+        }
+        setPostVoiceUI(false, 'Voice input stopped. Edit transcript or attach your photo below.');
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        setPostVoiceUI(false, 'Speech API unavailable in this browser — simulating voice note.');
+        simulatePostVoiceNote();
+        return;
+      }
+
+      try {
+        const recognition = new SpeechRecognition();
+        recognition.lang = getSpeechLocale();
+        recognition.interimResults = true;
+        recognition.continuous = false;
+        state.postRecognition = recognition;
+
+        let finalTranscript = '';
+        setPostVoiceUI(true, `Listening in ${state.langLabel} (${getSpeechLocale()})... speak clearly.`);
+
+        recognition.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const chunk = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += chunk + ' ';
+            } else {
+              interim += chunk;
+            }
+          }
+          const combined = (finalTranscript + interim).trim();
+          if (combined) applySpokenTranscript(combined);
+        };
+
+        recognition.onerror = () => {
+          setPostVoiceUI(false, 'Mic blocked or unavailable — tap "Simulate Voice Note" to try.');
+          showToast('Mic unavailable. Use Simulate Voice Note.');
+        };
+
+        recognition.onend = () => {
+          setPostVoiceUI(false, finalTranscript.trim()
+            ? 'Voice note captured! Now attach or confirm your photo.'
+            : 'Tap the mic to speak again, or use "Simulate Voice Note".');
+        };
+
+        recognition.start();
+      } catch (err) {
+        simulatePostVoiceNote();
+      }
+    }
+
+    function simulatePostVoiceNote() {
+      const samples = {
+        mr: {
+          news: 'नांदेडमधील सर्व ग्राहकांचे मनापासून धन्यवाद! आज आमच्या होम बेकरीने १०० हून अधिक ऑर्डर्स पूर्ण केल्या आहेत. या रविवारी आम्ही सकाळी १० ते संध्याकाळी ८ पर्यंत सुरू आहोत.',
+          std: 'ताजा चॉकलेट ट्रफल केक — शुद्ध घरगुती साहित्य आणि या आठवड्यात १०% खास सूट!'
+        },
+        hi: {
+          news: 'नांदेड़ के सभी परिवारों का दिल से धन्यवाद! आज हमने १०० से ज्यादा ऑर्डर पूरे किए हैं। इस रविवार सुबह १० बजे से शाम ८ बजे तक हमारी दुकान खुली रहेगी।',
+          std: 'ताज़ा चॉकलेट ट्रफल केक — १००% घर जैसा स्वाद और इस हफ्ते १०% की खास छूट!'
+        },
+        en: {
+          news: 'Thank you Nanded for helping us cross 100+ local orders! We are hosting a small community cake tasting this Sunday from 4 PM to 6 PM at our shop.',
+          std: 'Fresh Homemade Chocolate Truffle Cake — eggless, zero preservatives, 10% off this week!'
+        }
+      };
+
+      const set = samples[state.lang] || samples.en;
+      const chosen = state.postType === 'News / Community Update' ? set.news : set.std;
+
+      setPostVoiceUI(true, `Simulating voice note in ${state.langLabel}...`);
+      setTimeout(() => {
+        applySpokenTranscript(chosen);
+        setPostVoiceUI(false, 'Voice note captured! Attach or confirm your photo below.');
+        showToast('Voice note simulated & tailored!');
+      }, 900);
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.photoUrl = e.target.result;
+        state.useTextOnlyCard = false;
+        updateTextOnlyUI();
+        const status = el('selectedPhotoStatus');
+        if (status) status.textContent = `Uploaded: ${file.name}`;
+        updatePreviews();
+        showToast('Your photo is attached!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectPreset(key) {
+      if (!PRESET_PHOTOS[key]) return;
+      state.photoUrl = PRESET_PHOTOS[key];
+      state.useTextOnlyCard = false;
+      updateTextOnlyUI();
+      const status = el('selectedPhotoStatus');
+      if (status) status.textContent = `Preset selected: ${key}`;
+      updatePreviews();
+    }
+
+    // --- Caption Generator & Live Preview ---
+    function getBusinessData() {
+      return {
+        name: (el('bizName')?.value || "Asha's Home Bakes").trim(),
+        category: (el('bizCategory')?.value || 'Homemade Cakes & Pastries').trim(),
+        city: (el('bizCity')?.value || 'Nanded, Maharashtra').trim(),
+        mission: (el('bizMission')?.value || '').trim(),
+        ethics: (el('bizEthics')?.value || '').trim(),
+        values: (el('bizValues')?.value || '').trim(),
+        item: (el('postItem')?.value || 'Special Product').trim(),
+        price: (el('postPrice')?.value || '').trim(),
+        newsUpdate: (el('newsUpdate')?.value || 'Thank you Nanded for your wonderful love and support!').trim(),
+        newsDateLoc: (el('newsDateLoc')?.value || '').trim()
+      };
+    }
+
+    function buildCaption(d) {
+      const isNews = state.postType === 'News / Community Update';
+      const cityTag = '#' + d.city.split(',')[0].replace(/\s+/g, '');
+
+      if (state.lang === 'mr') {
+        if (isNews) {
+          return `📢 ${d.name} कडून महत्त्वाची माहिती:\n\n${d.newsUpdate}${d.newsDateLoc ? '\n📍 ' + d.newsDateLoc : ''}\n\n💚 आमचे मूल्य: ${d.values}\nअधिक माहितीसाठी WhatsApp वर मेसेज करा! ${cityTag} #LocalBusiness`;
+        }
+        return `✨ ${d.name} — ${d.item}!\n${d.price ? '💰 ' + d.price + '\n' : ''}\n💚 ${d.ethics}\nऑर्डरसाठी आजच WhatsApp वर मेसेज करा! ${cityTag} #NandedLocal`;
+      }
+
+      if (state.lang === 'hi') {
+        if (isNews) {
+          return `📢 ${d.name} की ओर से खास अपडेट:\n\n${d.newsUpdate}${d.newsDateLoc ? '\n📍 ' + d.newsDateLoc : ''}\n\n💚 हमारा वादा: ${d.values}\nकिसी भी जानकारी के लिए WhatsApp पर मैसेज करें! ${cityTag} #LocalBusiness`;
+        }
+        return `✨ ${d.name} — ${d.item}!\n${d.price ? '💰 ' + d.price + '\n' : ''}\n💚 ${d.ethics}\nऑर्डर के लिए अभी WhatsApp पर मैसेज करें! ${cityTag} #NandedLocal`;
+      }
+
+      if (isNews) {
+        return `📢 Community Update from ${d.name}:\n\n${d.newsUpdate}${d.newsDateLoc ? '\n📍 ' + d.newsDateLoc : ''}\n\n💚 Our promise: ${d.values}\nQuestions? Message us directly on WhatsApp! ${cityTag} #SupportLocal`;
+      }
+      return `✨ ${d.name} presents: ${d.item}!\n${d.price ? '💰 ' + d.price + '\n' : ''}\n💚 ${d.ethics}\n${d.values}\n\nMessage us on WhatsApp to order today! ${cityTag} #SupportLocal`;
+    }
+
+    function updatePreviews() {
+      const d = getBusinessData();
+      const isNews = state.postType === 'News / Community Update';
+      const caption = buildCaption(d);
+
+      const igAvatar = el('igAvatar');
+      if (igAvatar) igAvatar.textContent = (d.name[0] || 'L').toUpperCase();
+      const igBizName = el('igBizName');
+      if (igBizName) igBizName.textContent = d.name;
+      const igCity = el('igCity');
+      if (igCity) igCity.textContent = d.city;
+      const igCaption = el('igCaption');
+      if (igCaption) igCaption.textContent = caption;
+
+      const igPhoto = el('igPhoto');
+      const igTextCard = el('igTextCard');
+      if (isNews && state.useTextOnlyCard) {
+        if (igPhoto) igPhoto.classList.add('hidden');
+        if (igTextCard) igTextCard.classList.remove('hidden');
+        const body = el('igTextCardBody');
+        const meta = el('igTextCardMeta');
+        const footer = el('igTextCardFooter');
+        if (body) body.textContent = d.newsUpdate;
+        if (meta) meta.textContent = d.newsDateLoc;
+        if (footer) footer.textContent = `${d.name} • ${d.city}`;
+      } else {
+        if (igPhoto) {
+          igPhoto.classList.remove('hidden');
+          igPhoto.src = state.photoUrl;
+        }
+        if (igTextCard) igTextCard.classList.add('hidden');
+      }
+
+      const waCardTitle = el('waCardTitle');
+      const waPhoto = el('waPhoto');
+      const waItem = el('waItem');
+      const waPrice = el('waPrice');
+      const waDesc = el('waDesc');
+      if (waCardTitle) waCardTitle.textContent = isNews ? 'WhatsApp Notice Card' : 'WhatsApp Catalog Card';
+      if (waPhoto) waPhoto.src = state.photoUrl;
+      if (waItem) waItem.textContent = isNews ? 'Community Update' : d.item;
+      if (waPrice) waPrice.textContent = isNews ? (d.newsDateLoc || d.city) : (d.price || 'Message for price');
+      if (waDesc) waDesc.textContent = isNews ? d.newsUpdate : d.ethics;
+
+      const webBizName = el('webBizName');
+      const webCategory = el('webCategory');
+      const webPromise = el('webPromise');
+      const webCityPill = el('webCityPill');
+      if (webBizName) webBizName.textContent = d.name;
+      if (webCategory) webCategory.textContent = d.category;
+      if (webPromise) webPromise.textContent = d.values || d.mission;
+      if (webCityPill) webCityPill.textContent = d.city.split(',')[0];
+
+      const approvalPostType = el('approvalPostType');
+      const approvalTitle = el('approvalTitle');
+      if (approvalPostType) approvalPostType.textContent = state.postType;
+      if (approvalTitle) approvalTitle.textContent = isNews ? 'Community Announcement' : d.item;
+    }
+
+    // --- Copy Caption (iFrame-safe) ---
+    function copyCaption() {
+      const text = buildCaption(getBusinessData());
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Caption copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // --- Synced 3-Checkbox Confirmation Modal ---
+    function syncCheckboxes(changed) {
+      const idx = parseInt(changed.getAttribute('data-index'), 10);
+      if (isNaN(idx)) return;
+      state.checks[idx] = changed.checked;
+
+      document.querySelectorAll(`.confirm-cb[data-index="${idx}"]`).forEach(cb => {
+        cb.checked = changed.checked;
+      });
+
+      const allChecked = state.checks.every(Boolean);
+      const confirmBtn = el('modalConfirmBtn');
+      if (confirmBtn) confirmBtn.disabled = !allChecked;
+    }
+
+    function openConfirmModal() {
+      const modal = el('confirmModal');
+      if (!modal) return;
+      const confirmBtn = el('modalConfirmBtn');
+      if (confirmBtn) confirmBtn.disabled = !state.checks.every(Boolean);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = el('confirmModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function editFromModal() {
+      closeConfirmModal();
+      goToStep(3);
+    }
+
+    function executeConfirmedDownload() {
+      if (!state.checks.every(Boolean)) return;
+      closeConfirmModal();
+      copyCaption();
+      downloadPosterPNG();
+      goToStep(6);
+    }
+
+    // --- HTML5 Canvas PNG Poster Generator ---
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = (text || '').split(' ');
+      let line = '';
+      let currY = y;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), x, currY);
+          line = words[i] + ' ';
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line.trim()) ctx.fillText(line.trim(), x, currY);
+      return currY + lineHeight;
+    }
+
+    function downloadPosterPNG() {
+      const canvas = el('posterCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const d = getBusinessData();
+      const isNews = state.postType === 'News / Community Update';
+
+      // Background
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+      grad.addColorStop(0, '#022c22');
+      grad.addColorStop(0.5, '#0f172a');
+      grad.addColorStop(1, '#020617');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      // Border accent
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(36, 36, 1008, 1008);
+
+      const finishPoster = () => {
+        // Brand Badge
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(80, 80, 260, 48);
+        ctx.fillStyle = '#020617';
+        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.fillText(state.postType.toUpperCase().slice(0, 16), 98, 113);
+
+        // Business Name
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 46px Inter, sans-serif';
+        ctx.fillText(d.name, 80, 860);
+
+        // City / Promise
+        ctx.fillStyle = '#34d399';
+        ctx.font = '600 28px Inter, sans-serif';
+        ctx.fillText(isNews ? (d.newsDateLoc || d.city) : (d.price || d.city), 80, 912);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '400 24px Inter, sans-serif';
+        wrapCanvasText(ctx, d.values || d.ethics, 80, 960, 920, 34);
+
+        // Trigger download
+        try {
+          const link = document.createElement('a');
+          link.download = `${d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-post.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('PNG Poster downloaded!');
+        } catch (err) {
+          showToast('Poster rendered! Use a local photo to enable direct PNG download.');
+        }
+      };
+
+      if (isNews && state.useTextOnlyCard) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 52px Inter, sans-serif';
+        wrapCanvasText(ctx, d.newsUpdate, 90, 320, 900, 68);
+        finishPoster();
+        return;
+      }
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.drawImage(img, 80, 160, 920, 620);
+        finishPoster();
+      };
+      img.onerror = () => {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(80, 160, 920, 620);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 34px Inter, sans-serif';
+        ctx.fillText(isNews ? 'Community Update' : d.item, 120, 480);
+        finishPoster();
+      };
+      img.src = state.photoUrl;
+    }
+
+    // Initialize default previews
+    updatePreviews();
+  </script>
+</body>
+</html>
+```
